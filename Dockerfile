@@ -8,8 +8,9 @@ RUN useradd --create-home --uid 1000 appuser
 
 COPY . .
 
-# Default to sandbox runner — safe for public deploys.
-ENV RUNNER=sandbox
+# Public Piston (emkc.org) is whitelist-only; use local unless you set
+# PISTON_API_KEY or a self-hosted PISTON_URL with RUNNER=sandbox.
+ENV RUNNER=local
 ENV PYTHONUNBUFFERED=1
 
 USER appuser

@@ -1,7 +1,7 @@
 [project]
 name = "python-tut"
 version = "0.1.0"
-description = "Zero-to-senior Python tutorial app (stdlib-only backend)"
+description = "404skills Python tutorial app (stdlib-only backend)"
 requires-python = ">=3.12"
 readme = "README.md"
 

@@ -59,7 +59,7 @@ class SandboxRunner:
                 timeout_seconds=self.timeout_seconds + 5,
             )
         except Exception as e:
-            return RunResult(error=f"sandbox: {e}")
+            return RunResult(error=_sandbox_error(e))
 
         compile_out = resp.get("compile") or {}
         run_out = resp.get("run") or {}
@@ -79,6 +79,19 @@ class SandboxRunner:
         if code_val not in (0, None):
             result.error = _summary(stderr) or f"process exited with status {code_val}"
         return result
+
+
+def _sandbox_error(exc: Exception) -> str:
+    """Turn Piston HTTP failures into a short, actionable playground message."""
+    msg = str(exc)
+    lower = msg.lower()
+    if "unauthorized" in lower or "whitelist" in lower:
+        return (
+            "sandbox: Public Piston API requires whitelist access. "
+            "Set RUNNER=local for local dev, or configure PISTON_API_KEY / "
+            "PISTON_URL for a self-hosted instance."
+        )
+    return f"sandbox: {exc}"
 
 
 def _phase_text(phase: dict[str, Any], key: str = "output") -> str:

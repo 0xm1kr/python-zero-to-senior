@@ -1,4 +1,4 @@
-# Python Tutorial: Zero → Senior Engineer
+# 404skills — Python
 
 A self-contained, fullstack tutorial app for learning Python end-to-end,
 built for engineers who already know Node/TypeScript and need to be
@@ -103,7 +103,7 @@ Progress is tracked in `localStorage`. Use **Reset progress** in the sidebar to 
 ## Project layout
 
 ```
-python-zero-to-senior/
+404skills-python/
 ├── main.py                 # composition root
 ├── pyproject.toml          # metadata only, no runtime deps
 ├── cmd/smoke/main.py       # smoke test script
@@ -124,7 +124,7 @@ python-zero-to-senior/
 | --- | --- | --- | --- |
 | `local` | `python3` in a temp dir | Local dev | UNSAFE in public |
 | `sandbox` | POST to [Piston API](https://emkc.org/api/v2/piston/execute) | Cloud deploys | Safe — remote sandbox |
-| unset | Auto: `sandbox` if `$K_SERVICE` (Cloud Run), else `local` | Anywhere | Picks safe default on Cloud Run |
+| unset | Auto: `sandbox` if `PISTON_API_KEY` or `PISTON_URL` is set, else `local` | Anywhere | Uses local unless Piston is configured |
 
 Override the Piston endpoint with `PISTON_URL` and Python version with
 `PISTON_PYTHON_VERSION` (default `3.12.0`).
