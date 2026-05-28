@@ -1,4 +1,4 @@
-"""Shared JSON POST helper for LLM and sandbox HTTP calls."""
+"""Shared JSON POST helper for LLM and external HTTP calls."""
 
 from __future__ import annotations
 

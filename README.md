@@ -110,7 +110,7 @@ Progress is tracked in `localStorage`. Use **Reset progress** in the sidebar to 
 ├── python_tut/
 │   ├── config/dotenv.py
 │   ├── lesson/             # Lesson + catalog + lessons_*.py curriculum
-│   ├── runner/             # local (python3) + sandbox (Piston API)
+│   ├── runner/             # local (python3) + e2b (managed sandbox)
 │   ├── tutor/              # LLM adapters (urllib)
 │   └── api/                # ThreadingHTTPServer routes
 ├── web/                    # frontend (served from disk)
@@ -118,16 +118,36 @@ Progress is tracked in `localStorage`. Use **Reset progress** in the sidebar to 
 └── .env.example
 ```
 
-## Code sandbox (Local vs Sandbox)
+## Code sandbox (Local vs E2B)
+
+Unlike Go (`go.dev/play`) and Rust (`play.rust-lang.org`), Python has no
+official public playground API. For any public deployment, user code must run
+in a remote sandbox — not inside your Cloud Run container.
+
+This project uses [E2B](https://e2b.dev) code-interpreter sandboxes (Firecracker
+microVMs). Sign up for a free account — the hobby tier includes $100 of usage.
 
 | `RUNNER` | Backend | Use for | Safety |
 | --- | --- | --- | --- |
 | `local` | `python3` in a temp dir | Local dev | UNSAFE in public |
-| `sandbox` | POST to [Piston API](https://emkc.org/api/v2/piston/execute) | Cloud deploys | Safe — remote sandbox |
-| unset | Auto: `sandbox` if `PISTON_API_KEY` or `PISTON_URL` is set, else `local` | Anywhere | Uses local unless Piston is configured |
+| `e2b` | E2B code-interpreter sandbox | Cloud deploys | Safe — remote microVM |
+| unset | Cloud Run → `e2b`; else `local` unless `E2B_API_KEY` is set | Anywhere | Safe default on Cloud Run |
 
-Override the Piston endpoint with `PISTON_URL` and Python version with
-`PISTON_PYTHON_VERSION` (default `3.12.0`).
+### Local dev
+
+```bash
+RUNNER=local python3 main.py
+```
+
+### Cloud / sandbox runs
+
+```bash
+export E2B_API_KEY=e2b_...
+export RUNNER=e2b
+python3 main.py
+```
+
+Optional: `E2B_TEMPLATE` (default `code-interpreter-v1`).
 
 The local runner auto-detects `python3.13` / `python3.12` on your `PATH`
 (the curriculum targets **3.12+**). Override with `PYTHON_BIN=/path/to/python3.12`.
@@ -147,27 +167,26 @@ python3 cmd/smoke/main.py --base http://localhost:8080 --only my-lesson-id
 gcloud run deploy python-tut \
   --source . \
   --region us-central1 \
-  --allow-unauthenticated
-```
-
-The Dockerfile sets `RUNNER=sandbox` by default. Pass LLM keys via secrets:
-
-```bash
-gcloud run deploy python-tut \
-  --source . \
-  --region us-central1 \
   --allow-unauthenticated \
-  --update-secrets=GEMINI_API_KEY=gemini-key:latest
+  --update-secrets=E2B_API_KEY=e2b-key:latest,GEMINI_API_KEY=gemini-key:latest \
+  --set-env-vars=RUNNER=e2b
 ```
 
-### Manual Docker workflow
+The Dockerfile defaults to `RUNNER=e2b`. Pass `E2B_API_KEY` via Cloud Run
+secrets (get a key at https://e2b.dev/dashboard).
+
+### Manual Docker workflow (local)
 
 ```bash
 docker build -t python-tut .
-docker run --rm -p 8080:8080 python-tut
+docker run --rm -p 8080:8080 \
+  -e RUNNER=local \
+  -e GEMINI_API_KEY=... \
+  python-tut
 ```
 
-The image runs as non-root (`appuser`). Use `-e GEMINI_API_KEY=...` for AI chat.
+The image runs as non-root (`appuser`). Use `-e E2B_API_KEY=...` when testing
+the E2B runner locally.
 
 ## License
 

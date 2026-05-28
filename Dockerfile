@@ -8,9 +8,8 @@ RUN useradd --create-home --uid 1000 appuser
 
 COPY . .
 
-# Public Piston (emkc.org) is whitelist-only; use local unless you set
-# PISTON_API_KEY or a self-hosted PISTON_URL with RUNNER=sandbox.
-ENV RUNNER=local
+# Cloud Run executes code in E2B sandboxes — set E2B_API_KEY at deploy time.
+ENV RUNNER=e2b
 ENV PYTHONUNBUFFERED=1
 
 USER appuser
